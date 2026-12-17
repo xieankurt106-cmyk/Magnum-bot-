@@ -58,7 +58,22 @@ async def duyuru_error(ctx, error):
     if isinstance(error, commands.MissingPermissions):
         await ctx.send("❌ Bu komutu kullanmak için Mesajları Yönet yetkisi gerekiyor.")
     elif isinstance(error, commands.MissingRequiredArgument):
-        await ctx.send("❌ Kullanım: !duyuru <mesaj>")
+        await ctx.send("❌ Kullanım: !duyuru <mesaj>") 
+@bot.command()
+async def anket(ctx, *, soru):
+    embed = discord.Embed(
+        title="📊 MAGNUM BOT | ANKET",
+        description=f"**{soru}**\n\n👍 Evet\n\n👎 Hayır",
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(text=f"Anketi oluşturan: {ctx.author}")
+
+    mesaj = await ctx.send(embed=embed)
+
+    await mesaj.add_reaction("👍")
+    await mesaj.add_reaction("👎")
+
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN ayarlanmamış!")
 
