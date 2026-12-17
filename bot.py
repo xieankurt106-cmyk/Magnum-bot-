@@ -53,7 +53,12 @@ async def duyuru(ctx, *, mesaj):
 
     await ctx.send(embed=embed)
     await ctx.message.delete()
-
+@duyuru.error
+async def duyuru_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("❌ Bu komutu kullanmak için Mesajları Yönet yetkisi gerekiyor.")
+    elif isinstance(error, commands.MissingRequiredArgument):
+        await ctx.send("❌ Kullanım: !duyuru <mesaj>")
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN ayarlanmamış!")
 
