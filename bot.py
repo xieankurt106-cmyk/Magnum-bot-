@@ -1,7 +1,7 @@
 
 import os
 import discord
-from discord import app_commands
+from discord.ext import commands
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 
@@ -9,38 +9,34 @@ intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True
 
-class MagnumBot(discord.Client):
-    def __init__(self):
-        super().__init__(intents=intents)
-        self.tree = app_commands.CommandTree(self)
-
-    async def setup_hook(self):
-        await self.tree.sync()
-
-bot = MagnumBot()
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents,
+    help_command=None
+)
 
 @bot.event
 async def on_ready():
     print(f"Magnum Bot aktif: {bot.user}")
+    print("Prefix sistemi: !")
 
-@bot.tree.command(name="ping", description="Botun bağlantı hızını gösterir.")
-async def ping(interaction: discord.Interaction):
+@bot.command()
+async def ping(ctx):
     ms = round(bot.latency * 1000)
-    await interaction.response.send_message(
-        f"🏓 Magnum Bot | Gecikme: {ms} ms"
-    )
+    await ctx.send(f"🏓 Magnum Bot | Gecikme: {ms} ms")
 
-@bot.tree.command(name="yardim", description="Magnum Bot komutlarını gösterir.")
-async def yardim(interaction: discord.Interaction):
+@bot.command()
+async def yardim(ctx):
     mesaj = """
 **⚔️ MAGNUM BOT KOMUTLARI**
 
-`/ping` - Bot gecikmesi
-`/yardim` - Yardım menüsü
+**Temel Komutlar**
+`!ping` - Bot gecikmesi
+`!yardim` - Yardım menüsü
 
 Yeni komutlar yakında eklenecek!
 """
-    await interaction.response.send_message(mesaj)
+    await ctx.send(mesaj)
 
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN ayarlanmamış!")
