@@ -17,7 +17,28 @@ bot = commands.Bot(
 
 @bot.event
 async def on_ready():
-    print(f"Magnum Bot aktif: {bot.user}")
+  
+@bot.event
+async def on_member_join(member):
+    kanal = discord.utils.get(
+        member.guild.text_channels,
+        name="genel"
+    )
+
+    if kanal is None:
+        return
+
+    embed = discord.Embed(
+        title="🎉 MAGNUM BOT | HOŞ GELDİN!",
+        description=f"{member.mention}, sunucumuza hoş geldin!",
+        color=discord.Color.gold()
+    )
+
+    embed.set_thumbnail(url=member.display_avatar.url)
+    embed.set_footer(text=f"Üye numarası: {member.guild.member_count}")
+
+    await kanal.send(embed=embed)
+  print(f"Magnum Bot aktif: {bot.user}")
     print("Prefix sistemi: !")
 
 @bot.command()
