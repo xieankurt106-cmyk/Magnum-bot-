@@ -38,6 +38,22 @@ Yeni komutlar yakında eklenecek!
 """
     await ctx.send(mesaj)
 
+@bot.command()
+@commands.has_permissions(manage_messages=True)
+async def duyuru(ctx, *, mesaj):
+    embed = discord.Embed(
+        title="📢 MAGNUM BOT | DUYURU",
+        description=mesaj,
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(
+        text=f"Duyuran: {ctx.author}"
+    )
+
+    await ctx.send(embed=embed)
+    await ctx.message.delete()
+
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN ayarlanmamış!")
 
