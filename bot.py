@@ -74,6 +74,75 @@ async def anket(ctx, *, soru):
     await mesaj.add_reaction("👍")
     await mesaj.add_reaction("👎")
 
+@bot.command()
+async def ticket(ctx):
+    guild = ctx.guild
+
+    if guild is None:
+        return
+
+    kategori = discord.utils.get(
+        guild.categories,
+        name="🎫 DESTEK"
+    )
+
+    if kategori is None:
+        kategori = await guild.create_category("🎫 DESTEK")
+
+    kanal_adi = f"destek-{ctx.author.name.lower()}"
+
+    mevcut = discord.utils.get(
+        kategori.text_channels,
+        name=kanal_adi
+    )
+
+    if mevcut:
+        await ctx.send("❌ Zaten açık bir destek kanalın var!")
+        return
+
+    izinler = {
+        guild.default_role: discord.PermissionOverwrite(
+            view_channel=False
+        ),
+        ctx.author: discord.PermissionOverwrite(
+            view_channel=True,
+            send_messages=True,
+            read_message_history=True
+        ),
+        guild.me: discord.PermissionOverwrite(
+            view_channel=True,
+            send_messages=True,
+            read_message_history=True
+        )
+    }
+
+    kanal = await guild.create_text_channel(
+        kanal_adi,
+        category=kategori,
+        overwrites=izinler
+    )
+
+    await kanal.send(
+        f"🎫 Hoş geldin {ctx.author.mention}!\n"
+        "Destek talebini buraya yazabilirsin.\n"
+        "`!kapat` ile ticket kapatılır."
+    )
+
+    await ctx.send(f"✅ Ticket oluşturuldu: {kanal.mention}")
+
+
+@bot.command()
+async def kapat(ctx):
+    if not ctx.channel.name.startswith("destek-"):
+        await ctx.send("❌ Bu komut sadece ticket kanalında kullanılabilir.")
+        return
+
+    await ctx.send("🔒 Ticket 5 saniye içinde kapatılacak.")
+    await discord.utils.sleep_until(
+        discord.utils.utcnow() + __import__("datetime").timedelta(seconds=5)
+    )
+    await ctx.channel.delete()
+
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN ayarlanmamış!")
 
