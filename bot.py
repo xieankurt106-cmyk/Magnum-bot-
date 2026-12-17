@@ -130,17 +130,28 @@ async def ticket(ctx):
 
     await ctx.send(f"✅ Ticket oluşturuldu: {kanal.mention}")
 
-
 @bot.command()
 async def kapat(ctx):
     if not ctx.channel.name.startswith("destek-"):
         await ctx.send("❌ Bu komut sadece ticket kanalında kullanılabilir.")
         return
 
-    await ctx.send("🔒 Ticket 5 saniye içinde kapatılacak.")
-    await discord.utils.sleep_until(
-        discord.utils.utcnow() + __import__("datetime").timedelta(seconds=5)
+    sahip = any(
+        overwrite.view_channel is True
+        for target, overwrite in ctx.channel.overwrites.items()
+        if target == ctx.author
     )
+
+    yetkili = ctx.author.guild_permissions.manage_channels
+
+    if not sahip and not yetkili:
+        await ctx.send("❌ Bu ticketı kapatma yetkin yok!")
+        return
+
+    await ctx.send("🔒 Ticket 5 saniye içinde kapatılacak.")
+
+    import asyncio
+    await asyncio.sleep(5)
     await ctx.channel.delete()
 
 if not TOKEN:
